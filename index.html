@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GRULED — Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: #131b2e;
+      --card-border: #22304d;
+      --accent-gold: #f59e0b;
+      --accent-blue: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px 14px 86px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #17233c 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 430px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+
+    .top-balance {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+
+    .top-balance-val {
+      font-weight: 800;
+      color: var(--accent-gold);
+      font-size: 15px;
+    }
+
+    .top-plus-btn {
+      background: var(--accent-green);
+      color: #052e16;
+      border: none;
+      border-radius: 8px;
+      width: 24px;
+      height: 24px;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      color: var(--accent-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Slots */
+    .slots-box {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .slot {
+      width: 78px;
+      height: 84px;
+      background: #0b1120;
+      border: 2px solid #2b3d63;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .slot.spinning {
+      animation: pulse 0.25s infinite alternate;
+      border-color: var(--accent-blue);
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.04); }
+    }
+
+    .label-small {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-align: left;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip-btn {
+      flex: 1;
+      min-width: 54px;
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .chip-btn.active {
+      background: var(--accent-blue);
+      color: #082f49;
+      border-color: var(--accent-blue);
+    }
+
+    .chip-btn.mult.active {
+      background: var(--accent-gold);
+      color: #451a03;
+      border-color: var(--accent-gold);
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.3);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      background: #1e293b;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .status {
+      margin-top: 12px;
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .status.win { color: var(--accent-green); }
+    .status.lose { color: var(--text-muted); }
+    .status.error { color: var(--accent-red); }
+
+    /* Profile */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #1e293b;
+      font-size: 13px;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-key { color: var(--text-muted); }
+    .info-val { font-weight: 600; }
+
+    /* Wallet & Topup */
+    .input-field {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0b1120;
+      color: var(--text-main);
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .wallet-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--accent-green);
+      margin-bottom: 10px;
+    }
+
+    .wallet-badge.disconnected {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--accent-red);
+    }
+
+    .summary-box {
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0d1322;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 12px 0;
+      z-index: 100;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent-blue);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <div class="header">
+      <h1 class="logo">GRULED</h1>
+      <div class="top-balance">
+        <span class="top-balance-val" id="topBalance">1000</span>
+        <span style="font-size:12px;color:#94a3b8;">монет</span>
+        <button class="top-plus-btn" onclick="switchTab('wallet')" title="Пополнить">+</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1: GAME -->
+    <div class="section active" id="tab-game">
+      <div class="card">
+        <div class="card-title">
+          <span>🎰 Слоты GRULED</span>
+          <span style="font-size:12px;color:var(--accent-gold);" id="winChanceLabel">Шанс: стандарт</span>
+        </div>
+
+        <div class="slots-box">
+          <div class="slot" id="slot1">💎</div>
+          <div class="slot" id="slot2">7️⃣</div>
+          <div class="slot" id="slot3">💎</div>
+        </div>
+
+        <div class="label-small">Сумма ставки (монеты):</div>
+        <div class="chip-row" id="betRow">
+          <button class="chip-btn active" data-bet="50">50</button>
+          <button class="chip-btn" data-bet="100">100</button>
+          <button class="chip-btn" data-bet="250">250</button>
+          <button class="chip-btn" data-bet="500">500</button>
+          <button class="chip-btn" data-bet="1000">1000</button>
+        </div>
+
+        <div class="label-small">Целевой множитель ставки:</div>
+        <div class="chip-row" id="multRow">
+          <button class="chip-btn mult active" data-mult="1.5">x1.5</button>
+          <button class="chip-btn mult" data-mult="2">x2</button>
+          <button class="chip-btn mult" data-mult="4">x4</button>
+          <button class="chip-btn mult" data-mult="8">x8</button>
+          <button class="chip-btn mult" data-mult="10">x10</button>
+        </div>
+
+        <button class="action-btn" id="spinBtn">ИГРАТЬ • Ставка 50 (x1.5)</button>
+        <div class="status" id="status">Выберите ставку и множитель</div>
+      </div>
+
+      <button class="secondary-btn" onclick="switchTab('wallet')">💳 Пополнить баланс монет</button>
+    </div>
+
+    <!-- SECTION 2: WALLET & TOPUP -->
+    <div class="section" id="tab-wallet">
+      <div class="card">
+        <div class="card-title">👛 Кошелек бота</div>
+        <div id="walletBadge" class="wallet-badge disconnected">Кошелек не привязан</div>
+        <div class="label-small">Адрес кошелька (TON / USDT / GRAM):</div>
+        <input type="text" class="input-field" id="walletInput" placeholder="UQ... или 0x... адрес кошелька" />
+        <button class="secondary-btn" id="saveWalletBtn">Привязать кошелек к боту</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💳 Пополнение игровых монет</div>
+
+        <div class="label-small">Выберите валюту оплаты:</div>
+        <div class="chip-row" id="currencyRow">
+          <button class="chip-btn active" data-curr="USDT" data-rate="100">USDT</button>
+          <button class="chip-btn" data-curr="GRAM" data-rate="10">GRAM</button>
+          <button class="chip-btn" data-curr="TON" data-rate="550">TON</button>
+          <button class="chip-btn" data-curr="STARS" data-rate="2">Stars</button>
+          <button class="chip-btn" data-curr="RUB" data-rate="1">RUB</button>
+        </div>
+
+        <div class="label-small">Сумма в выбранной валюте:</div>
+        <input type="number" class="input-field" id="topupAmount" value="10" min="1" />
+
+        <div class="summary-box">
+          <div class="info-row">
+            <span class="info-key">Курс обмена:</span>
+            <span class="info-val" id="rateText">1 USDT = 100 монет</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">К зачислению:</span>
+            <span class="info-val" style="color:var(--accent-gold);" id="coinsReceive">1000 монет</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Кошелек бота для перевода:</span>
+            <span class="info-val" id="botAddressDisplay" style="font-size:11px;">UQD_GRULED_BOT_WALLET_ADDRESS</span>
+          </div>
+        </div>
+
+        <button class="action-btn" id="payBtn">Оплатить и пополнить</button>
+        <div class="status" id="payStatus"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📜 История операций</div>
+        <div id="historyList">
+          <div style="font-size:12px;color:var(--text-muted);">Операций пока нет</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: TELEGRAM PROFILE -->
+    <div class="section" id="tab-profile">
+      <div class="card">
+        <div class="card-title">👤 Профиль Telegram</div>
+        <div class="profile-header">
+          <div class="avatar" id="tgAvatar">G</div>
+          <div>
+            <div style="font-weight:800;font-size:16px;" id="tgFullName">Игрок Telegram</div>
+            <div style="font-size:13px;color:var(--accent-blue);" id="tgUsername">@username</div>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <span class="info-key">Telegram ID:</span>
+          <span class="info-val" id="tgId">Не определен (вне TG)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Статус привязки:</span>
+          <span class="info-val" style="color:var(--accent-green);" id="tgBindStatus">Привязан к @gruled_game_bot</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Привязанный кошелек:</span>
+          <span class="info-val" id="profileWallet">Не привязан</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Баланс монет:</span>
+          <span class="info-val" style="color:var(--accent-gold);" id="profileBalance">1000</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-game" onclick="switchTab('game')">
+      <span class="nav-icon">🎰</span>
+      <span>Игра</span>
+    </button>
+    <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')">
+      <span class="nav-icon">👛</span>
+      <span>Кошелек</span>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+      <span class="nav-icon">👤</span>
+      <span>Профиль</span>
+    </button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    let tgUser = null;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tgUser = tg.initDataUnsafe?.user || null;
+    }
+
+    // State
+    let balance = Number(localStorage.getItem("gruled_balance")) || 1000;
+    let savedWallet = localStorage.getItem("gruled_wallet") || "";
+    let history = JSON.parse(localStorage.getItem("gruled_history") || "[]");
+    let currentBet = 50;
+    let currentMult = 1.5;
+    let selectedCurrency = "USDT";
+    let selectedRate = 100;
+    let isSpinning = false;
+
+    const botWallets = {
+      USDT: "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE",
+      GRAM: "UQD_GRULED_GRAM_WALLET_9921",
+      TON: "UQD_GRULED_TON_WALLET_7740",
+      STARS: "Оплата через Telegram Stars",
+      RUB: "Перевод через СБП / Карту"
+    };
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+      document.getElementById(`nav-${tabName}`).classList.add("active");
+    }
+
+    function syncUI() {
+      document.getElementById("topBalance").textContent = balance;
+      document.getElementById("profileBalance").textContent = `${balance} монет`;
+      localStorage.setItem("gruled_balance", String(balance));
+
+      const walletBadge = document.getElementById("walletBadge");
+      const profileWallet = document.getElementById("profileWallet");
+      if (savedWallet) {
+        const shortW = savedWallet.length > 16
+          ? `${savedWallet.slice(0, 8)}...${savedWallet.slice(-6)}`
+          : savedWallet;
+        walletBadge.textContent = `Привязан: ${shortW}`;
+        walletBadge.classList.remove("disconnected");
+        profileWallet.textContent = shortW;
+        document.getElementById("walletInput").value = savedWallet;
+      } else {
+        walletBadge.textContent = "Кошелек не привязан";
+        walletBadge.classList.add("disconnected");
+        profileWallet.textContent = "Не привязан";
+      }
+
+      const historyList = document.getElementById("historyList");
+      if (history.length === 0) {
+        historyList.innerHTML = `<div style="font-size:12px;color:var(--text-muted);">Операций пока нет</div>`;
+      } else {
+        historyList.innerHTML = history.slice(0, 8).map(item => `
+          <div class="history-item">
+            <span>${item.text}</span>
+            <span style="color:var(--accent-gold);font-weight:700;">+${item.coins} монет</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    // Init Telegram Profile
+    if (tgUser) {
+      const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ");
+      document.getElementById("tgFullName").textContent = fullName || "Игрок Telegram";
+      document.getElementById("tgUsername").textContent = tgUser.username ? `@${tgUser.username}` : "Без username";
+      document.getElementById("tgId").textContent = String(tgUser.id);
+      if (tgUser.photo_url) {
+        document.getElementById("tgAvatar").innerHTML = `<img src="${tgUser.photo_url}" alt="avatar" />`;
+      } else if (fullName) {
+        document.getElementById("tgAvatar").textContent = fullName[0].toUpperCase();
+      }
+    }
+
+    // Bet selection
+    document.querySelectorAll("#betRow .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (isSpinning) return;
+        document.querySelectorAll("#betRow .chip-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentBet = Number(btn.dataset.bet);
+        updateSpinButtonText();
+      });
+    });
+
+    // Multiplier selection
+    document.querySelectorAll("#multRow .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (isSpinning) return;
+        document.querySelectorAll("#multRow .chip-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMult = Number(btn.dataset.mult);
+        updateSpinButtonText();
+      });
+    });
+
+    function updateSpinButtonText() {
+      document.getElementById("spinBtn").textContent = `ИГРАТЬ • Ставка ${currentBet} (x${currentMult})`;
+    }
+
+    // Game spin logic
+    const symbols = ["🍒", "🍋", "💎", "🔔", "7️⃣", "🍀"];
+    const slotEls = [
+      document.getElementById("slot1"),
+      document.getElementById("slot2"),
+      document.getElementById("slot3")
+    ];
+
+    document.getElementById("spinBtn").addEventListener("click", () => {
+      if (isSpinning) return;
+      const statusEl = document.getElementById("status");
+
+      if (balance < currentBet) {
+        statusEl.className = "status error";
+        statusEl.textContent = "Недостаточно монет! Пополните баланс в разделе «Кошелек».";
+        return;
+      }
+
+      isSpinning = true;
+      document.getElementById("spinBtn").disabled = true;
+      balance -= currentBet;
+      syncUI();
+
+      statusEl.className = "status lose";
+      statusEl.textContent = "Барабаны вращаются...";
+      slotEls.forEach(el => el.classList.add("spinning"));
+
+      const interval = setInterval(() => {
+        slotEls.forEach(el => {
+          el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        });
+      }, 85);
+
+      // Вероятность победы обратно пропорциональна множителю
+      const winProbability = Math.min(0.62, 0.88 / currentMult);
+      const isWin = Math.random() < winProbability;
+
+      setTimeout(() => {
+        clearInterval(interval);
+        let result;
+        if (isWin) {
+          const winSym = symbols[Math.floor(Math.random() * symbols.length)];
+          result = [winSym, winSym, winSym];
+        } else {
+          const s1 = symbols[0];
+          const s2 = symbols[1];
+          const s3 = symbols[2];
+          result = [s1, s2, s3].sort(() => Math.random() - 0.5);
+        }
+
+        slotEls.forEach((el, i) => {
+          el.classList.remove("spinning");
+          el.textContent = result[i];
+        });
+
+        if (isWin) {
+          const payout = Math.round(currentBet * currentMult);
+          balance += payout;
+          syncUI();
+          statusEl.className = "status win";
+          statusEl.textContent = `Победа x${currentMult}! Выигрыш +${payout} монет!`;
+        } else {
+          statusEl.className = "status lose";
+          statusEl.textContent = `Не выпало x${currentMult}. Попробуйте еще раз!`;
+        }
+
+        isSpinning = false;
+        document.getElementById("spinBtn").disabled = false;
+      }, 850);
+    });
+
+    // Save wallet
+    document.getElementById("saveWalletBtn").addEventListener("click", () => {
+      const val = document.getElementById("walletInput").value.trim();
+      const payStatus = document.getElementById("payStatus");
+      if (val.length < 6) {
+        payStatus.className = "status error";
+        payStatus.textContent = "Введите корректный адрес кошелька.";
+        return;
+      }
+      savedWallet = val;
+      localStorage.setItem("gruled_wallet", savedWallet);
+      syncUI();
+      payStatus.className = "status win";
+      payStatus.textContent = "Кошелек успешно привязан к вашему профилю!";
+    });
+
+    // Currency & Topup calc
+    function updateTopupCalc() {
+      const amount = Math.max(1, Number(document.getElementById("topupAmount").value) || 0);
+      const coins = amount * selectedRate;
+      document.getElementById("rateText").textContent = `1 ${selectedCurrency} = ${selectedRate} монет`;
+      document.getElementById("coinsReceive").textContent = `${coins} монет`;
+      document.getElementById("botAddressDisplay").textContent = botWallets[selectedCurrency];
+    }
+
+    document.querySelectorAll("#currencyRow .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#currencyRow .chip-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCurrency = btn.dataset.curr;
+        selectedRate = Number(btn.dataset.rate);
+        updateTopupCalc();
+      });
+    });
+
+    document.getElementById("topupAmount").addEventListener("input", updateTopupCalc);
+
+    // Topup button
+    document.getElementById("payBtn").addEventListener("click", () => {
+      const payStatus = document.getElementById("payStatus");
+      const amount = Math.max(1, Number(document.getElementById("topupAmount").value) || 0);
+      const coins = amount * selectedRate;
+
+      if (!savedWallet && selectedCurrency !== "STARS" && selectedCurrency !== "RUB") {
+        payStatus.className = "status error";
+        payStatus.textContent = "Сначала привяжите ваш кошелек выше!";
+        return;
+      }
+
+      // Отправляем данные о заявке в Telegram бота (если открыто через KeyboardButton)
+      if (tg && tg.sendData) {
+        try {
+          tg.sendData(JSON.stringify({
+            action: "topup_request",
+            user_id: tgUser?.id || null,
+            wallet: savedWallet,
+            currency: selectedCurrency,
+            amount: amount,
+            coins: coins
+          }));
+        } catch (e) {}
+      }
+
+      // Для демонстрации интерфейса зачисляем монеты и пишем в историю
+      balance += coins;
+      history.unshift({
+        text: `Пополнение ${amount} ${selectedCurrency}`,
+        coins: coins
+      });
+      localStorage.setItem("gruled_history", JSON.stringify(history));
+      syncUI();
+
+      payStatus.className = "status win";
+      payStatus.textContent = `Заявка на ${amount} ${selectedCurrency} обработана! Начислено +${coins} монет.`;
+    });
+
+    updateTopupCalc();
+    syncUI();
+  </script>
+</body>
+</html>
